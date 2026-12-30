@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NOCHE PICANTE 🔥 - Juegos de Fiesta</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            night: '#09050F',
+            card: '#160D26',
+            cardLight: '#211338',
+            neonPurple: '#9333EA',
+            neonViolet: '#A855F7',
+            neonPink: '#EC4899',
+          },
+          fontFamily: {
+            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            display: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    body {
+      background-color: #09050F;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(147, 51, 234, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 84%, rgba(236, 72, 153, 0.18) 0%, transparent 45%);
+      color: #F8FAFC;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    #app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+      padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+    }
+
+    .glass-card {
+      background: rgba(22, 13, 38, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .glow-purple {
+      box-shadow: 0 0 24px rgba(147, 51, 234, 0.32), 0 8px 24px rgba(0, 0, 0, 0.52);
+    }
+    .glow-pink {
+      box-shadow: 0 0 28px rgba(236, 72, 153, 0.42), 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .glow-text-purple {
+      text-shadow: 0 0 18px rgba(168, 85, 247, 0.7);
+    }
+
+    .tap-card {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .tap-card:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-pop {
+      animation: cardPop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+
+    @keyframes bombPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.55)); }
+      50% { transform: scale(1.15); filter: drop-shadow(0 0 34px rgba(239, 68, 68, 0.98)); }
+    }
+    .bomb-ticking {
+      animation: bombPulse var(--pulse-speed, 0.6s) infinite ease-in-out;
+    }
+
+    @keyframes boomShake {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      20% { transform: translate(-8px, 6px) scale(1.06); }
+      40% { transform: translate(8px, -6px) scale(1.08); }
+      60% { transform: translate(-6px, -4px) scale(1.04); }
+      80% { transform: translate(6px, 4px) scale(1.02); }
+    }
+    .boom-shake {
+      animation: boomShake 0.45s ease-in-out;
+    }
+
+    #bottleElement {
+      transition: transform 4.2s cubic-bezier(0.12, 0.85, 0.14, 1);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .mode-switch-bg {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.28s ease;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09050F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3B1D63;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center">
+  <!-- Main Mobile-First App Container -->
+  <div id="app" class="w-full max-w-md min-h-screen flex flex-col px-4 pb-8 pt-3 relative">
+
+    <!-- Top Persistent Header -->
+    <header class="flex items-center justify-between gap-2 mb-3 sticky top-0 z-30 py-2.5 backdrop-blur-md bg-[#09050F]/85 -mx-4 px-4 border-b border-purple-900/40" style="top: env(safe-area-inset-top, 0px)">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="backHomeBtn" class="hidden w-10 h-10 rounded-xl bg-[#160D26] border border-purple-700/50 flex items-center justify-center text-lg hover:bg-purple-900/40 active:scale-95 transition shrink-0" aria-label="Volver al menú">
+          ←
+        </button>
+        <div class="truncate cursor-pointer" onclick="goHome()">
+          <h1 class="font-display font-black text-xl tracking-tight leading-none text-white glow-text-purple">
+            NOCHE <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#A855F7] to-[#EC4899]">PICANTE</span> 🔥
+          </h1>
+          <p id="headerSubtitle" class="text-[11px] font-medium text-purple-300/80 mt-0.5 truncate">
+            Juegos de fiesta • Sin censura
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="soundToggleBtn" class="w-10 h-10 rounded-xl bg-[#160D26] border border-purple-700/50 flex items-center justify-center text-lg hover:bg-purple-900/40 active:scale-95 transition" title="Sonido">
+          🔊
+        </button>
+        <button id="playersBtn" class="h-10 px-3 rounded-xl bg-[#160D26] border border-purple-700/50 flex items-center gap-1.5 text-xs font-bold text-purple-100 hover:bg-purple-900/40 active:scale-95 transition">
+          <span>👥</span>
+          <span id="playersCountBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Intensity Switch: Normal vs +18 Sin Censura -->
+    <section class="mb-5">
+      <div class="relative bg-[#160D26] p-1.5 rounded-2xl border border-purple-800/50 grid grid-cols-2 glow-purple">
+        <div id="modeSlider" class="mode-switch-bg absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] rounded-xl bg-gradient-to-r from-[#9333EA] to-[#A855F7]"></div>
+        <button id="modeNormalBtn" class="relative z-10 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 transition-colors text-white">
+          <span>Normal</span> <span>🎉</span>
+        </button>
+        <button id="modeHotBtn" class="relative z-10 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 transition-colors text-purple-300/70">
+          <span>+18 Sin Censura</span> <span>🔥</span>
+        </button>
+      </div>
+      <p id="modeHint" class="text-center text-[11px] text-purple-300/75 mt-2 font-medium">
+        Modo relajado para reír con todos los amigos ✨
+      </p>
+    </section>
+
+    <!-- Toast Notification (No alert/confirm) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#211338] border border-pink-500/70 text-white text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[90vw]" style="bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px))">
+      <span id="toastText">Mensaje</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: HOME MENU                                         -->
+    <!-- ========================================================= -->
+    <main id="viewHome" class="flex-1 flex flex-col animate-fade-in">
+      <div class="grid grid-cols-2 gap-3.5">
+        <!-- Verdad o Reto -->
+        <button onclick="openGame('tod')" class="tap-card col-span-2 glass-card border border-purple-700/50 hover:border-pink-500/70 rounded-3xl p-5 text-left relative overflow-hidden glow-purple flex items-center justify-between gap-4">
+          <div class="absolute -right-8 -top-8 w-28 h-28 bg-purple-600/20 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="relative z-10">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-600/30 text-purple-200 border border-purple-500/40 mb-2">
+              Clásico Estrella
+            </span>
+            <h2 class="font-extrabold text-2xl text-white leading-tight">Verdad o Reto</h2>
+            <p class="text-xs text-purple-200/75 mt-1">Besos, prendas, fotos atrevidas y confesiones sin filtro.</p>
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#9333EA] to-[#EC4899] flex items-center justify-center text-4xl shrink-0 shadow-lg">
+            🔥
+          </div>
+        </button>
+
+        <!-- Quién es más probable -->
+        <button onclick="openGame('likely')" class="tap-card glass-card border border-purple-700/50 hover:border-violet-400/70 rounded-3xl p-4 text-left relative overflow-hidden glow-purple flex flex-col justify-between min-h-[155px]">
+          <div class="w-12 h-12 rounded-2xl bg-purple-600/25 border border-purple-500/40 flex items-center justify-center text-3xl mb-3">
+            👉
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base text-white leading-snug">¿Quién es más probable?</h2>
+            <p class="text-[11px] text-purple-300/75 mt-1">Señalen todos a la cuenta de 3.</p>
+          </div>
+        </button>
+
+        <!-- Yo Nunca Nunca -->
+        <button onclick="openGame('never')" class="tap-card glass-card border border-purple-700/50 hover:border-pink-400/70 rounded-3xl p-4 text-left relative overflow-hidden glow-purple flex flex-col justify-between min-h-[155px]">
+          <div class="w-12 h-12 rounded-2xl bg-pink-600/25 border border-pink-500/40 flex items-center justify-center text-3xl mb-3">
+            🍺
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base text-white leading-snug">Yo Nunca Nunca</h2>
+            <p class="text-[11px] text-purple-300/75 mt-1">Quien sí lo hizo, bebe o confiesa.</p>
+          </div>
+        </button>
+
+        <!-- La Botella -->
+        <button onclick="openGame('bottle')" class="tap-card glass-card border border-purple-700/50 hover:border-purple-400/70 rounded-3xl p-4 text-left relative overflow-hidden glow-purple flex flex-col justify-between min-h-[155px]">
+          <div class="w-12 h-12 rounded-2xl bg-fuchsia-600/25 border border-fuchsia-500/40 flex items-center justify-center text-3xl mb-3">
+            🍾
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base text-white leading-snug">La Botella</h2>
+            <p class="text-[11px] text-purple-300/75 mt-1">Gira y lanza beso, trago o reto.</p>
+          </div>
+        </button>
+
+        <!-- La Bomba -->
+        <button onclick="openGame('bomb')" class="tap-card glass-card border border-pink-600/50 hover:border-pink-400 rounded-3xl p-4 text-left relative overflow-hidden glow-pink flex flex-col justify-between min-h-[155px]">
+          <span class="absolute top-3 right-3 text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-pink-500/25 text-pink-300 border border-pink-500/40">
+            EXTRA
+          </span>
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-600/35 to-orange-500/30 border border-pink-500/40 flex items-center justify-center text-3xl mb-3">
+            💣
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base text-white leading-snug">La Bomba</h2>
+            <p class="text-[11px] text-purple-300/75 mt-1">Responde y pasa antes del ¡BOOM!</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Custom Cards Button -->
+      <div class="mt-5">
+        <button id="openCustomCardBtn" class="w-full py-3.5 px-4 rounded-2xl glass-card border border-dashed border-purple-500/60 text-purple-200 font-bold text-sm flex items-center justify-center gap-2 hover:bg-purple-900/30 active:scale-[0.98] transition">
+          <span>➕</span> Agregar Verdad, Reto o Frase Personalizada
+        </button>
+      </div>
+
+      <footer class="mt-auto pt-6 text-center text-[11px] text-purple-300/50">
+        Consejo: Agrega los nombres de tus amigos en <span class="text-purple-300 font-semibold">👥</span> para turnos automáticos y La Botella.
+      </footer>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: VERDAD O RETO                                     -->
+    <!-- ========================================================= -->
+    <section id="viewTod" class="hidden flex-1 flex flex-col animate-fade-in">
+      <!-- Current Player Banner -->
+      <div class="glass-card border border-purple-700/40 rounded-2xl px-4 py-3 flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="todPlayerAvatar" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#9333EA] to-[#EC4899] flex items-center justify-center text-xl shrink-0">
+            😎
+          </div>
+          <div class="truncate">
+            <p class="text-[10px] uppercase tracking-wider font-bold text-purple-300/70">Turno de</p>
+            <p id="todPlayerName" class="font-bold text-base text-white truncate">Todos / Libre</p>
+          </div>
+        </div>
+        <button onclick="rotatePlayer('tod')" class="px-3 py-1.5 rounded-xl bg-purple-900/50 border border-purple-600/40 text-xs font-bold text-purple-200 active:scale-95 transition">
+          Cambiar 🔄
+        </button>
+      </div>
+
+      <!-- Main Card Display -->
+      <div id="todCardBox" class="flex-1 min-h-[265px] glass-card border-2 border-purple-600/50 rounded-3xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden glow-purple mb-5">
+        <span id="todBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-purple-600/30 text-purple-200 border border-purple-500/40 mb-4">
+          Elige tu destino
+        </span>
+        <p id="todText" class="font-bold text-2xl sm:text-3xl leading-snug text-white">
+          ¿Prefieres <span class="text-purple-400">Verdad</span> o te atreves con un <span class="text-pink-400">Reto</span>?
+        </p>
+        <p id="todDeckCounter" class="text-[11px] text-purple-300/60 mt-5 font-medium"></p>
+      </div>
+
+      <!-- Choice Buttons -->
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <button onclick="drawTod('verdad')" class="py-4 rounded-2xl bg-gradient-to-r from-[#7E22CE] to-[#A855F7] text-white font-extrabold text-lg shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+          <span>🤫</span> VERDAD
+        </button>
+        <button onclick="drawTod('reto')" class="py-4 rounded-2xl bg-gradient-to-r from-[#DB2777] to-[#EC4899] text-white font-extrabold text-lg shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+          <span>🔥</span> RETO
+        </button>
+      </div>
+
+      <!-- Post-Card Action Buttons -->
+      <div id="todActionRow" class="grid grid-cols-3 gap-2 hidden">
+        <button onclick="completeTod('done')" class="py-3 rounded-xl bg-emerald-600/25 border border-emerald-500/50 text-emerald-200 font-bold text-xs active:scale-95 transition">
+          Cumplido ✅
+        </button>
+        <button onclick="completeTod('shot')" class="py-3 rounded-xl bg-amber-600/25 border border-amber-500/50 text-amber-200 font-bold text-xs active:scale-95 transition">
+          Shot/Castigo 🥃
+        </button>
+        <button onclick="completeTod('next')" class="py-3 rounded-xl bg-purple-600/25 border border-purple-500/50 text-purple-200 font-bold text-xs active:scale-95 transition">
+          Siguiente 🔄
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: QUIÉN ES MÁS PROBABLE                             -->
+    <!-- ========================================================= -->
+    <section id="viewLikely" class="hidden flex-1 flex flex-col animate-fade-in">
+      <div id="likelyCardBox" class="flex-1 min-h-[300px] glass-card border-2 border-violet-500/50 rounded-3xl p-6 flex flex-col items-center justify-center text-center glow-purple mb-5">
+        <div class="w-16 h-16 rounded-2xl bg-purple-600/25 border border-purple-500/40 flex items-center justify-center text-4xl mb-4">
+          👉
+        </div>
+        <span id="likelyModeTag" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-purple-600/30 text-purple-200 border border-purple-500/40 mb-4">
+          ¿Quién es más probable?
+        </span>
+        <p id="likelyText" class="font-bold text-2xl sm:text-3xl leading-snug text-white">
+          Pulsa el botón para revelar la pregunta.
+        </p>
+        <p class="text-xs text-purple-300/70 mt-5">
+          Cuenten hasta 3 y todos señalen al mismo tiempo 🎯
+        </p>
+        <p id="likelyDeckCounter" class="text-[11px] text-purple-300/50 mt-2 font-medium"></p>
+      </div>
+
+      <button onclick="drawLikely()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white font-extrabold text-lg shadow-lg active:scale-95 transition">
+        SIGUIENTE PREGUNTA 👉
+      </button>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: YO NUNCA NUNCA                                    -->
+    <!-- ========================================================= -->
+    <section id="viewNever" class="hidden flex-1 flex flex-col animate-fade-in">
+      <div id="neverCardBox" class="flex-1 min-h-[300px] glass-card border-2 border-pink-500/50 rounded-3xl p-6 flex flex-col items-center justify-center text-center glow-pink mb-5">
+        <div class="w-16 h-16 rounded-2xl bg-pink-600/25 border border-pink-500/40 flex items-center justify-center text-4xl mb-4">
+          🍺
+        </div>
+        <span id="neverModeTag" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-pink-600/30 text-pink-200 border border-pink-500/40 mb-4">
+          Yo Nunca Nunca...
+        </span>
+        <p id="neverText" class="font-bold text-2xl sm:text-3xl leading-snug text-white">
+          Pulsa para sacar la primera carta.
+        </p>
+        <p class="text-xs text-pink-200/75 mt-5">
+          Quien sí lo haya hecho toma un sorbo o baja un dedo ☝️
+        </p>
+        <p id="neverDeckCounter" class="text-[11px] text-purple-300/50 mt-2 font-medium"></p>
+      </div>
+
+      <button onclick="drawNever()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#DB2777] to-[#9333EA] text-white font-extrabold text-lg shadow-lg active:scale-95 transition">
+        SIGUIENTE CARTA 🍺
+      </button>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: LA BOTELLA                                        -->
+    <!-- ========================================================= -->
+    <section id="viewBottle" class="hidden flex-1 flex flex-col items-center animate-fade-in">
+      <p class="text-xs text-purple-300/80 text-center mb-3">
+        Toca la botella o pulsa <span class="text-white font-bold">GIRAR</span>. Si agregas jugadores aparecerán alrededor.
+      </p>
+
+      <!-- Circular Table Container -->
+      <div class="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full glass-card border-4 border-purple-700/50 glow-purple flex items-center justify-center my-1 shrink-0">
+        <div class="absolute inset-6 rounded-full border border-dashed border-purple-500/30 pointer-events-none"></div>
+
+        <!-- Dynamic Players Around Circle -->
+        <div id="bottlePlayersRing" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- Interactive Bottle SVG -->
+        <button id="bottleSpinTrigger" onclick="spinBottle()" class="relative z-10 w-36 h-36 flex items-center justify-center focus:outline-none" aria-label="Girar la botella">
+          <svg id="bottleElement" viewBox="0 0 100 220" class="w-16 h-36 sm:w-20 sm:h-40 drop-shadow-[0_0_18px_rgba(236,72,153,0.55)]">
+            <defs>
+              <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6B21A8" />
+                <stop offset="35%" stop-color="#C084FC" />
+                <stop offset="65%" stop-color="#9333EA" />
+                <stop offset="100%" stop-color="#3B0764" />
+              </linearGradient>
+              <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#EC4899" />
+                <stop offset="50%" stop-color="#F9A8D4" />
+                <stop offset="100%" stop-color="#BE185D" />
+              </linearGradient>
+            </defs>
+            <rect x="40" y="6" width="20" height="18" rx="4" fill="url(#capGrad)" />
+            <path d="M40 24 L60 24 L62 72 L76 96 L76 196 C76 208 66 214 50 214 C34 214 24 208 24 196 L24 96 L38 72 Z" fill="url(#bottleGrad)" stroke="#F5D0FE" stroke-width="1.5" stroke-opacity="0.5" />
+            <rect x="28" y="122" width="44" height="50" rx="8" fill="#09050F" fill-opacity="0.85" stroke="#EC4899" stroke-width="1.5" />
+            <text x="50" y="145" text-anchor="middle" fill="#F472B6" font-size="11" font-weight="900">NOCHE</text>
+            <text x="50" y="160" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700">PICANTE</text>
+            <path d="M35 100 L35 190" stroke="white" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round" />
+            <path d="M45 32 L44 68" stroke="white" stroke-opacity="0.32" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Result Banner + Dynamic Prompt -->
+      <div id="bottleResultBox" class="w-full glass-card border border-purple-700/50 rounded-2xl p-4 text-center mt-3 mb-4">
+        <p id="bottleResultText" class="font-bold text-base text-purple-100">
+          ¿A quién apuntará la botella? 👀
+        </p>
+        <p id="bottlePromptText" class="hidden text-sm text-pink-200 mt-2 font-semibold leading-snug bg-pink-950/40 border border-pink-500/30 rounded-xl p-2.5"></p>
+        <div id="bottleQuickActions" class="hidden grid grid-cols-2 gap-2.5 mt-3">
+          <button onclick="sendBottleToTod('verdad')" class="py-2.5 rounded-xl bg-purple-600/40 border border-purple-400/50 text-white font-bold text-xs active:scale-95 transition">
+            🤫 Verdad
+          </button>
+          <button onclick="sendBottleToTod('reto')" class="py-2.5 rounded-xl bg-pink-600/40 border border-pink-400/50 text-white font-bold text-xs active:scale-95 transition">
+            🔥 Reto
+          </button>
+        </div>
+      </div>
+
+      <button id="spinBtn" onclick="spinBottle()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white font-extrabold text-lg shadow-lg active:scale-95 transition">
+        🍾 GIRAR BOTELLA
+      </button>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 6: LA BOMBA (HOT POTATO)                             -->
+    <!-- ========================================================= -->
+    <section id="viewBomb" class="hidden flex-1 flex flex-col items-center animate-fade-in">
+      <div id="bombCardBox" class="w-full flex-1 min-h-[300px] glass-card border-2 border-pink-500/50 rounded-3xl p-6 flex flex-col items-center justify-center text-center glow-pink mb-5 transition-colors">
+        <div id="bombEmoji" class="text-7xl mb-4 select-none">💣</div>
+        <span id="bombStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-pink-600/30 text-pink-200 border border-pink-500/40 mb-3">
+          Papa Caliente
+        </span>
+        <p id="bombCategoryText" class="font-extrabold text-2xl sm:text-3xl leading-snug text-white">
+          Pulsa "Iniciar Bomba" para ver el tema.
+        </p>
+        <p id="bombHintText" class="text-xs text-purple-300/75 mt-4">
+          Di una respuesta rápida y pasa el teléfono antes de que explote.
+        </p>
+      </div>
+
+      <button id="bombActionBtn" onclick="startBomb()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#F97316] text-white font-extrabold text-lg shadow-lg active:scale-95 transition">
+        💣 INICIAR BOMBA
+      </button>
+    </section>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: GESTOR DE JUGADORES                                -->
+  <!-- ========================================================= -->
+  <div id="playersModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-[#160D26] border border-purple-700/60 rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] flex flex-col glow-purple">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-extrabold text-lg text-white">👥 Jugadores</h3>
+          <p class="text-[11px] text-purple-300/75">Se usarán en los turnos y en La Botella</p>
+        </div>
+        <button onclick="closeModal('playersModal')" class="w-9 h-9 rounded-xl bg-purple-900/40 text-purple-200 font-bold hover:bg-purple-800/60">✕</button>
+      </div>
+
+      <form id="addPlayerForm" class="flex gap-2 mb-4">
+        <input id="playerNameInput" type="text" maxlength="18" placeholder="Nombre del jugador..." class="flex-1 bg-[#09050F] border border-purple-700/50 rounded-xl px-4 py-3 text-sm text-white placeholder-purple-400/50 focus:outline-none focus:border-pink-500" />
+        <button type="submit" class="px-4 py-3 rounded-xl bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white font-bold text-sm active:scale-95 transition">
+          Añadir
+        </button>
+      </form>
+
+      <div id="playersList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+
+      <div class="mt-4 pt-3 border-t border-purple-800/40 flex justify-between items-center">
+        <button onclick="clearPlayers()" class="text-xs font-semibold text-pink-400 hover:underline">
+          Borrar todos
+        </button>
+        <button onclick="closeModal('playersModal')" class="px-5 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs active:scale-95 transition">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CARTAS PERSONALIZADAS                              -->
+  <!-- ========================================================= -->
+  <div id="customCardModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-[#160D26] border border-purple-700/60 rounded-t-3xl sm:rounded-3xl p-5 flex flex-col glow-purple">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-extrabold text-lg text-white">➕ Nueva Carta</h3>
+          <p class="text-[11px] text-purple-300/75">Agrega tu propia verdad, reto o pregunta</p>
+        </div>
+        <button onclick="closeModal('customCardModal')" class="w-9 h-9 rounded-xl bg-purple-900/40 text-purple-200 font-bold hover:bg-purple-800/60">✕</button>
+      </div>
+
+      <form id="customCardForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="customType" class="bg-[#09050F] border border-purple-700/50 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">
+            <option value="verdad">🤫 Verdad</option>
+            <option value="reto">🔥 Reto</option>
+            <option value="likely">👉 Más probable</option>
+            <option value="never">🍺 Yo nunca nunca</option>
+          </select>
+          <select id="customMode" class="bg-[#09050F] border border-purple-700/50 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">
+            <option value="normal">🎉 Modo Normal</option>
+            <option value="hot">🔥 Modo +18</option>
+          </select>
+        </div>
+
+        <textarea id="customText" rows="3" maxlength="220" placeholder="Escribe aquí la pregunta o el reto..." class="w-full bg-[#09050F] border border-purple-700/50 rounded-xl p-3 text-sm text-white placeholder-purple-400/50 focus:outline-none focus:border-pink-500 resize-none"></textarea>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white font-bold text-sm active:scale-95 transition">
+          Guardar Carta en el Mazo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================================
+    // 1. DATABASE (Mazos completos para todos los juegos y modos)
+    // =========================================================================
+    const BASE_DATA = {
+      tod: {
+        verdad: {
+          normal: [
+            "¿Cuál es el mayor oso que has pasado en público?",
+            "¿Quién de los presentes te cayó mejor la primera vez que lo viste?",
+            "¿Cuál es tu talento más inútil pero del que estás orgulloso?",
+            "¿Qué es lo más raro que has buscado en Google esta semana?",
+            "¿Alguna vez te has arrepentido de cortar con alguien?",
+            "¿Cuál es tu crush famoso de toda la vida?",
+            "¿Qué mentira piadosa dices con más frecuencia?",
+            "¿Si pudieras borrar un recuerdo de tu mente, cuál sería?",
+            "¿Cuál es la canción que cantas en la ducha a todo pulmón?",
+            "¿Has revisado alguna vez el teléfono de otra persona sin permiso?",
+            "¿Qué es lo más caro que has comprado y te arrepientes?",
+            "¿Quién de este grupo sobrevive menos tiempo en un apocalipsis zombie?",
+            "¿Cuál ha sido tu peor cita hasta la fecha?",
+            "¿Alguna vez te han pillado hablando solo?",
+            "¿Cuál es tu hábito más raro cuando estás solo en casa?",
+            "¿Qué es lo más infantil que sigues haciendo?",
+            "¿Te has quedado dormido en clase, el trabajo o una cita?",
+            "¿Cuál es tu mayor miedo irracional?",
+            "¿Has fingido estar enfermo para no salir con alguien?",
+            "¿Cuál es el peor regalo que te han dado y dijiste que te encantó?",
+            "¿Qué aplicación usas más horas al día según tu teléfono?",
+            "¿Has contado un secreto que te pidieron guardar bajo juramento?",
+            "¿Quién de aquí sería el peor compañero de piso?",
+            "¿Cuál ha sido la excusa más mala que has inventado para llegar tarde?",
+            "¿Alguna vez te ha gustado la pareja de un amigo?",
+            "¿Cuál es la cosa más loca que has hecho por aburrimiento?",
+            "¿Has enviado un mensaje hablando mal de alguien a esa misma persona?",
+            "¿Cuál es tu comida secreta que te da vergüenza admitir que te encanta?",
+            "¿Alguna vez has llorado viendo un comercial o un video de perritos?",
+            "¿Qué película que todos aman a ti te parece aburridísima?",
+            "¿Has fingido que sabías de un tema para quedar bien en una conversación?",
+            "¿Cuál es el apodo más vergonzoso que te han puesto en tu vida?",
+            "¿Quién de este grupo crees que sería el primero en hacerse famoso?",
+            "¿Alguna vez te has escapado de tu casa para ir a una fiesta?",
+            "¿Cuál es el último mensaje que enviaste y a quién?"
+          ],
+          hot: [
+            "¿Cuántas nudes has enviado en tu vida y a cuántas personas distintas?",
+            "¿Has recibido nudes de alguien de este grupo? ¿De quién?",
+            "¿Cuál es el video más explícito que tienes guardado en tu teléfono ahora mismo?",
+            "¿Has grabado o dejado que te graben mientras follabas?",
+            "¿Con quién de los presentes te gustaría tener sexo esta misma noche?",
+            "¿Cuál es la posición sexual que más te gusta y por qué?",
+            "¿Has tenido sexo oral en público o en un lugar semi-público?",
+            "¿Cuántas personas has follado este año?",
+            "¿Has enviado un video masturbándote? ¿A quién?",
+            "¿Te han corrido en la cara? ¿Te gustó?",
+            "¿Has tenido un trío? ¿Con quiénes y cómo fue?",
+            "¿Cuál es tu fantasía sexual más sucia que todavía no has cumplido?",
+            "¿Has chupado polla o coño en el baño de una fiesta?",
+            "¿Qué es lo más asqueroso o extremo que has hecho en la cama?",
+            "¿Has follado sin condón sabiendo que no debías?",
+            "¿A quién de este grupo le harías una mamada o un cunnilingus ahora mismo?",
+            "¿Has tenido sexo anal? ¿Te gustó dar o recibir?",
+            "¿Cuál es el lugar más peligroso o público donde has tenido sexo?",
+            "¿Has usado juguetes sexuales con alguien? ¿Cuáles?",
+            "¿Te han visto desnudo/a personas que no querías que te vieran?",
+            "¿Has enviado nudes a alguien casado o con pareja?",
+            "¿Qué parte de tu cuerpo te gusta más que te chupen o laman?",
+            "¿Has tenido sexo con alguien del mismo sexo aunque normalmente no lo hagas?",
+            "¿Cuál es el mensaje más sucio que has enviado o recibido?",
+            "¿Has follado en la casa de tus padres o de alguien mientras había gente?",
+            "¿Te gusta que te dominen o preferirías dominar?",
+            "¿Has grabado un video porno casero? ¿Todavía lo tienes?",
+            "¿Cuántas veces te has masturbado pensando en alguien de este grupo?",
+            "¿Has tenido un orgasmo mientras te miraban?",
+            "¿Cuál es tu mayor kink o fetiche que casi nadie sabe?"
+          ]
+        },
+        reto: {
+          normal: [
+            "Imita a alguien de este grupo durante 30 segundos sin decir su nombre.",
+            "Canta el coro de tu canción favorita sin música y con mucho sentimiento.",
+            "Deja que el grupo elija el próximo emoji que debes enviarle a tu contacto número 5.",
+            "Habla con acento extranjero (argentino, español, mexicano o italiano) por 2 rondas.",
+            "Baila como si estuvieras en un club a las 4 AM durante 20 segundos.",
+            "Muestra la última foto que te tomaste con la cámara frontal.",
+            "Haz 10 sentadillas mientras dices el abecedario al revés (o intentas).",
+            "Lee en voz alta el último mensaje de texto que recibiste.",
+            "Cuenta un chiste malo; si nadie se ríe, tomas un sorbo o haces un castigo.",
+            "Deja que la persona de tu derecha te haga un peinado nuevo durante 1 minuto.",
+            "Envía un audio de 5 segundos diciendo 'Te extraño' a tu mejor amigo/a.",
+            "Haz una pose de pasarela y camina por el salón como modelo.",
+            "Quédate sin parpadear durante 30 segundos mientras alguien te hace muecas.",
+            "Intenta lamerte el codo durante 10 segundos.",
+            "Di 5 cualidades buenas de la persona que tienes enfrente.",
+            "Cambia tu nombre en WhatsApp o Instagram por un apodo gracioso por 1 hora.",
+            "Actúa como un vendedor de telemarketing intentando vender tu zapato.",
+            "Habla solo susurrando durante los próximos 2 turnos.",
+            "Haz la mejor imitación de un personaje de película que se te ocurra.",
+            "Muestra tu historial de búsquedas recientes en YouTube o TikTok.",
+            "Sostén una plancha abdominal durante 20 segundos.",
+            "Deja que el grupo elija una palabra prohibida; si la dices en 10 min, pagas trago.",
+            "Haz una declaración dramática de novela a una silla o almohada.",
+            "Baila la Macarena o un baile viral sin reírte.",
+            "Pide un vaso de agua o bebida con la voz más grave que puedas.",
+            "Intenta hacer reír a la persona a tu izquierda en menos de 20 segundos.",
+            "Di un trabalenguas rápido tres veces seguidas sin equivocarte.",
+            "Cierra los ojos y adivina a dos personas del grupo solo tocando sus manos.",
+            "Actúa como robot hasta que vuelva a ser tu turno.",
+            "Tómate una selfie grupal haciendo la cara más fea posible."
+          ],
+          hot: [
+            "Quítate la camiseta / top y quédate así durante 3 rondas (o hasta que el grupo diga).",
+            "Envía una foto de tu ropa interior a la persona que elija el grupo (o muéstrasela).",
+            "Dale un beso con lengua de al menos 10 segundos a la persona de tu izquierda.",
+            "Siéntate en el regazo de alguien del grupo y muévete como si estuvieras follando durante 20 segundos.",
+            "Deja que alguien del grupo te meta la mano por debajo de la ropa (arriba o abajo) durante 15 segundos.",
+            "Muestra una foto o video semidesnudo/a que tengas en tu galería (o mándala a alguien del grupo).",
+            "Haz una mamada o cunnilingus imaginario en el aire mirando a alguien del grupo durante 15 segundos.",
+            "Susúrrale al oído a alguien exactamente lo que le harías si estuvieran solos ahora mismo.",
+            "Quítate una prenda interior (sujetador, calzoncillos, tanga...) y entrégasela a alguien del grupo.",
+            "Deja que la persona de tu derecha te chupe el cuello o te muerda la oreja durante 20 segundos.",
+            "Haz contacto visual y dile a alguien del grupo 'quiero que me folles' con la voz más serio posible.",
+            "Tómate una foto de tu culo o pechos (con ropa o sin ella) y muéstrasela al grupo 5 segundos.",
+            "Dale un masaje en el muslo interno a alguien del grupo durante 30 segundos.",
+            "Envía el mensaje 'quiero verte desnudo/a ahora mismo' a un contacto que elija el grupo.",
+            "Baila de forma explícitamente sexual frotándote contra alguien del grupo durante 20 segundos.",
+            "Deja que alguien del grupo elija dónde te besa (boca, cuello, pecho, muslo...) y que lo haga.",
+            "Muestra tu historial de chats o DMs más subidos de tono (o describe el más fuerte).",
+            "Haz una pose completamente sexual y deja que te tomen una foto (con ropa o sin ella).",
+            "Di en voz alta tu mayor fantasía sexual mirando a los ojos a cada persona del grupo.",
+            "Quítate los pantalones / falda y quédate en ropa interior durante 2 rondas.",
+            "Deja que alguien del grupo te toque el pecho o el culo por encima de la ropa durante 20 segundos.",
+            "Grábate un audio de 15 segundos describiendo cómo te masturbas y envíaselo a alguien del grupo.",
+            "Haz un striptease de 30 segundos (puedes parar en ropa interior).",
+            "Dale un chupetón visible en el cuello a la persona que elijas.",
+            "Siéntate a horcajadas sobre alguien del grupo y simula sexo durante 15 segundos.",
+            "Muestra una nude (o semi-nude) que tengas guardada y descríbela si no quieres enseñarla del todo.",
+            "Deja que el grupo elija a quién le tienes que enviar un mensaje sucio ahora mismo.",
+            "Lame el cuello o la oreja de alguien del grupo durante 10 segundos.",
+            "Confiesa en voz alta a quién de aquí te gustaría follar y qué le harías exactamente.",
+            "Quítate la ropa interior y entrégasela a la persona que apunte la botella o el grupo elija."
+          ]
+        }
+      },
+      likely: {
+        normal: [
+          "¿Quién es más probable que llegue tarde a su propia boda?",
+          "¿Quién es más probable que se gaste todo el sueldo en comida a domicilio?",
+          "¿Quién es más probable que pierda el teléfono estando dentro de su casa?",
+          "¿Quién es más probable que se haga viral por un meme?",
+          "¿Quién es más probable que adopte 5 perros o gatos sin avisar?",
+          "¿Quién es más probable que se quede dormido primero en esta fiesta?",
+          "¿Quién es más probable que olvide el cumpleaños de su mejor amigo?",
+          "¿Quién es más probable que sobreviva en una isla desierta?",
+          "¿Quién es más probable que se ría en el momento más inapropiado?",
+          "¿Quién es más probable que se vaya a vivir a otro país de un día para otro?",
+          "¿Quién es más probable que termine hablando con un desconocido por horas?",
+          "¿Quién es más probable que rompa algo hoy por accidente?",
+          "¿Quién es más probable que cante en karaoke aunque desafine horrible?",
+          "¿Quién es más probable que nunca responda los mensajes de WhatsApp?",
+          "¿Quién es más probable que se haga millonario con una idea loca?",
+          "¿Quién es más probable que llore viendo una película animada?",
+          "¿Quién es más probable que se enamore del personaje ficticio de una serie?",
+          "¿Quién es más probable que se equivoque de tren, bus o dirección?",
+          "¿Quién es más probable que organize la próxima fiesta?",
+          "¿Quién es más probable que se quede sin batería a mitad de la noche?",
+          "¿Quién es más probable que compre algo completamente inútil por internet?",
+          "¿Quién es más probable que sea arrestado por una tontería?",
+          "¿Quién es más probable que gane un reality show?",
+          "¿Quién es más probable que se convierta en chef famoso?",
+          "¿Quién es más probable que cuente un chiste que nadie entienda?"
+        ],
+        hot: [
+          "¿Quién es más probable que tenga nudes de alguien de este grupo en su teléfono?",
+          "¿Quién es más probable que se haya masturbado pensando en alguien de aquí?",
+          "¿Quién es más probable que envíe nudes esta misma noche?",
+          "¿Quién es más probable que haya tenido sexo en un baño de fiesta?",
+          "¿Quién es más probable que acepte un trío sin pensarlo dos veces?",
+          "¿Quién es más probable que tenga el chat más sucio del grupo?",
+          "¿Quién es más probable que se quite la ropa primero si se pone la música sexy?",
+          "¿Quién es más probable que haya grabado un video porno casero?",
+          "¿Quién es más probable que le guste el sexo anal?",
+          "¿Quién es más probable que haya follado con más de una persona en la misma noche?",
+          "¿Quién es más probable que tenga un OnlyFans o haya pensado en abrirlo?",
+          "¿Quién es más probable que se corra más rápido de lo normal?",
+          "¿Quién es más probable que haya tenido sexo con alguien de este grupo (aunque nadie lo sepa)?",
+          "¿Quién es más probable que le guste que le dominen en la cama?",
+          "¿Quién es más probable que haya enviado un video masturbándose?",
+          "¿Quién es más probable que tenga juguetes sexuales en su casa ahora mismo?",
+          "¿Quién es más probable que se haya corrido en la cara de alguien?",
+          "¿Quién es más probable que acepte follar sin condón si le calienta lo suficiente?",
+          "¿Quién es más probable que haya tenido sexo en la casa de sus padres?",
+          "¿Quién es más probable que le guste el squirt o hacer squirting?",
+          "¿Quién es más probable que haya chupado polla o coño en un lugar público?",
+          "¿Quién es más probable que tenga fotos o videos de sexo guardados?",
+          "¿Quién es más probable que se quite la ropa interior si se lo piden de forma sexy?",
+          "¿Quién es más probable que haya tenido un orgasmo fingiendo que no le gustaba alguien?",
+          "¿Quién es más probable que acepte un reto de nudes o striptease ahora mismo?"
+        ]
+      },
+      never: {
+        normal: [
+          "Yo nunca nunca he fingido estar dormido para no hablar con alguien.",
+          "Yo nunca nunca me he equivocado de persona y la saludé por la calle.",
+          "Yo nunca nunca he revisado los mensajes de alguien a escondidas.",
+          "Yo nunca nunca he mentido sobre mi edad.",
+          "Yo nunca nunca he roto algo en casa de un amigo y lo escondí.",
+          "Yo nunca nunca he cantado frente al espejo usando un cepillo como micrófono.",
+          "Yo nunca nunca me he reído tan fuerte que escupí la bebida.",
+          "Yo nunca nunca he entrado a una fiesta sin estar invitado.",
+          "Yo nunca nunca he dicho 'ya voy saliendo' cuando ni me había bañado.",
+          "Yo nunca nunca he buscado mi propio nombre en Google.",
+          "Yo nunca nunca he comido algo que se me cayó al suelo (regla de los 5 segundos).",
+          "Yo nunca nunca he perdido mis llaves o billetera por más de un día.",
+          "Yo nunca nunca he bloqueado a un familiar en redes sociales.",
+          "Yo nunca nunca he llorado por un final de serie o videojuego.",
+          "Yo nunca nunca he mandado un audio de más de 5 minutos.",
+          "Yo nunca nunca he fingido saber de una película que jamás vi.",
+          "Yo nunca nunca me he quedado dormido en el transporte público y me pasé de parada.",
+          "Yo nunca nunca he puesto un 'jaja' estando completamente serio.",
+          "Yo nunca nunca he espiado a un vecino por la ventana.",
+          "Yo nunca nunca he cancelado un plan a último minuto para quedarme en pijama.",
+          "Yo nunca nunca me he golpeado el dedo chiquito del pie y dije groserías.",
+          "Yo nunca nunca he salido en pijama a la tienda o a recibir un pedido.",
+          "Yo nunca nunca he enviado un mensaje al grupo equivocado.",
+          "Yo nunca nunca he repetido ropa dos días seguidos sin que nadie lo note.",
+          "Yo nunca nunca he hecho trampa en un juego de mesa."
+        ],
+        hot: [
+          "Yo nunca nunca he enviado nudes a alguien.",
+          "Yo nunca nunca he recibido nudes de alguien de este grupo.",
+          "Yo nunca nunca he grabado un video mientras follaba o me masturbaba.",
+          "Yo nunca nunca he tenido sexo oral en un baño público o de fiesta.",
+          "Yo nunca nunca he follado sin condón con alguien que acababa de conocer.",
+          "Yo nunca nunca he tenido un trío.",
+          "Yo nunca nunca me he corrido en la cara de alguien (o me han corrido en la mía).",
+          "Yo nunca nunca he enviado un video masturbándome.",
+          "Yo nunca nunca he tenido sexo anal.",
+          "Yo nunca nunca he chupado polla o coño a alguien del mismo sexo aunque no sea mi orientación.",
+          "Yo nunca nunca he tenido sexo en la casa de mis padres o de alguien mientras había gente.",
+          "Yo nunca nunca he usado un juguete sexual con otra persona.",
+          "Yo nunca nunca he tenido sexo en un coche.",
+          "Yo nunca nunca he fingido un orgasmo.",
+          "Yo nunca nunca he enviado nudes a alguien casado o con pareja.",
+          "Yo nunca nunca he tenido sexo con más de una persona en la misma noche.",
+          "Yo nunca nunca he grabado o dejado que me graben en un acto sexual.",
+          "Yo nunca nunca he tenido un orgasmo solo con estimulación oral.",
+          "Yo nunca nunca he follado en un lugar público o semi-público.",
+          "Yo nunca nunca he tenido sexo con alguien de este grupo.",
+          "Yo nunca nunca he enviado un mensaje pidiendo nudes o ofreciendo las mías.",
+          "Yo nunca nunca he tenido un squirt o he hecho squirting a alguien.",
+          "Yo nunca nunca he practicado bondage o juegos de dominación.",
+          "Yo nunca nunca he tenido sexo con alguien mucho mayor o mucho menor que yo.",
+          "Yo nunca nunca he mirado porno con alguien más o lo he enseñado."
+        ]
+      },
+      bomb: {
+        normal: [
+          "Cosas que encuentras en una cocina",
+          "Marcas de teléfonos o tecnología",
+          "Países de América o Europa",
+          "Películas famosas de acción o comedia",
+          "Cosas que llevas en un viaje a la playa",
+          "Sabores de helado",
+          "Excusas típicas para llegar tarde",
+          "Superhéroes o villanos",
+          "Canciones para cantar en karaoke",
+          "Animales que empiezan con una vocal",
+          "Cosas que haces cuando no tienes internet",
+          "Frutas o verduras rojas/verdes",
+          "Videojuegos famosos",
+          "Cosas que siempre se pierden en casa",
+          "Series de Netflix o streaming",
+          "Deportes que se juegan con pelota",
+          "Capitales del mundo",
+          "Profesiones donde se usa uniforme",
+          "Comidas rápidas favoritas",
+          "Razones para cancelar una cita"
+        ],
+        hot: [
+          "Posiciones sexuales",
+          "Lugares donde has tenido o te gustaría tener sexo",
+          "Cosas que dices o te dicen durante el sexo",
+          "Partes del cuerpo que te gusta que te chupen",
+          "Tipos de nudes o fotos subidas de tono",
+          "Juguetes sexuales",
+          "Excusas para quedarte a dormir en casa de alguien",
+          "Cosas que te ponen muy caliente",
+          "Lugares prohibidos para follar",
+          "Mensajes sucios típicos de un ligue",
+          "Cosas que haces después de correrte",
+          "Fetiches o kinks",
+          "Razones por las que terminaste una relación sexual",
+          "Accesorios o ropa interior sexy",
+          "Frases para pedir sexo de forma directa",
+          "Tipos de sexo oral",
+          "Celebridades con las que follarías sin pensarlo",
+          "Cosas que revisas antes de una cita sexual",
+          "Señales de que alguien quiere follar",
+          "Castigos o retos sexuales de fiesta"
+        ]
+      },
+      bottlePrompts: {
+        normal: [
+          "¡Beso en la mejilla o choque de manos con la persona a tu derecha!",
+          "Cuenta un chiste o anécdota rápida.",
+          "Todos brindan contigo: ¡Salud!",
+          "Elige a alguien para responder una pregunta rápida.",
+          "Muestra tu última foto en el teléfono.",
+          "Haz una pose épica de superhéroe por 5 segundos.",
+          "Reparte 2 tragos a quien tú quieras del grupo.",
+          "Toma un sorbo y di una verdad sobre ti.",
+          "Elige a dos personas para que se den un abrazo.",
+          "Puedes pasar el turno a alguien o cumplir un Reto.",
+          "Canta una línea de una canción de moda.",
+          "Dile un cumplido sincero a quien esté enfrente de ti.",
+          "Imita el sonido de un animal ahora mismo.",
+          "Tómate un trago sin usar la mano dominante.",
+          "¡Comodín! Elige tú si quieres Verdad o Reto."
+        ],
+        hot: [
+          "¡Beso con lengua de al menos 8 segundos a la persona a la que apunta!",
+          "Dale un chupetón visible en el cuello a quien elijas.",
+          "Siéntate en el regazo de la persona apuntada y muévete 15 segundos.",
+          "Envía una foto de tu ropa interior a la persona que elija el grupo.",
+          "Deja que la persona apuntada te meta la mano por debajo de la ropa 10 segundos.",
+          "Haz una mamada/cunnilingus imaginario mirando a quien apunta la botella.",
+          "Quítate una prenda (camiseta, pantalón o ropa interior) durante 2 rondas.",
+          "Susúrrale al oído exactamente lo que le harías si estuvieran solos.",
+          "Dale un masaje en el muslo interno a alguien del grupo 20 segundos.",
+          "Muestra una semi-nude o describe la más caliente que tienes.",
+          "Baila frotándote contra la persona apuntada durante 20 segundos.",
+          "Envía el mensaje 'quiero follarte esta noche' a un contacto que elija el grupo.",
+          "Deja que te chupen el cuello o te muerdan la oreja 15 segundos.",
+          "Confiesa a quién de aquí te gustaría follar y qué le harías.",
+          "¡Ronda extrema! Quien giró elige un reto sexual para la persona apuntada."
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. SOUND ENGINE (Web Audio API - sin URLs externas)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq = 440, duration = 0.08, type = 'sine', volume = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.05, 'triangle', 0.06),
+      card: () => {
+        playTone(440, 0.06, 'sine', 0.06);
+        setTimeout(() => playTone(660, 0.09, 'sine', 0.07), 55);
+      },
+      spin: () => {
+        playTone(260, 0.14, 'triangle', 0.08);
+        setTimeout(() => playTone(380, 0.12, 'triangle', 0.06), 80);
+      },
+      tick: (pitch = 600) => playTone(pitch, 0.04, 'square', 0.04),
+      boom: () => {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(28, ctx.currentTime + 0.55);
+          gain.gain.setValueAtTime(0.22, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.55);
+        } catch (e) {}
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      players: 'np_players_v1',
+      customCards: 'np_custom_cards_v1',
+      sound: 'np_sound_v1'
+    };
+
+    const AVATARS = ['😎', '🔥', '😈', '😜', '🤩', '🥳', '💃', '🕺', '😏', '👑', '🦊', '🦄', '🍹', '⚡', '💫'];
+
+    const state = {
+      view: 'home',
+      mode: 'normal', // 'normal' | 'hot'
+      soundEnabled: localStorage.getItem(STORAGE_KEYS.sound) !== 'false',
+      players: JSON.parse(localStorage.getItem(STORAGE_KEYS.players) || '[]'),
+      customCards: JSON.parse(localStorage.getItem(STORAGE_KEYS.customCards) || '[]'),
+      currentPlayerIndex: 0,
+      bottleRotation: 0,
+      bottleSpinning: false,
+      bombRunning: false,
+      bombTimeout: null,
+      bombTickInterval: null,
+      used: {
+        verdad_normal: [], verdad_hot: [],
+        reto_normal: [], reto_hot: [],
+        likely_normal: [], likely_hot: [],
+        never_normal: [], never_hot: [],
+        bomb_normal: [], bomb_hot: [],
+        bottle_normal: [], bottle_hot: []
+      }
+    };
+
+    function savePlayers() {
+      localStorage.setItem(STORAGE_KEYS.players, JSON.stringify(state.players));
+      renderPlayersUI();
+    }
+
+    function saveCustomCards() {
+      localStorage.setItem(STORAGE_KEYS.customCards, JSON.stringify(state.customCards));
+    }
+
+    // =========================================================================
+    // 4. UI HELPERS & NAVIGATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'pointer-events-none');
+        el.classList.remove('opacity-100');
+      }, 2400);
+    }
+
+    function openModal(id) {
+      sfx.click();
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'playersModal') renderPlayersUI();
+    }
+
+    function closeModal(id) {
+      sfx.click();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function triggerCardAnim(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove('animate-card-pop');
+      void el.offsetWidth;
+      el.classList.add('animate-card-pop');
+    }
+
+    const VIEWS = {
+      home: { id: 'viewHome', title: 'Juegos de fiesta • Sin censura' },
+      tod: { id: 'viewTod', title: 'Verdad o Reto 🔥' },
+      likely: { id: 'viewLikely', title: '¿Quién es más probable? 👉' },
+      never: { id: 'viewNever', title: 'Yo Nunca Nunca 🍺' },
+      bottle: { id: 'viewBottle', title: 'La Botella 🍾' },
+      bomb: { id: 'viewBomb', title: 'La Bomba 💣' }
+    };
+
+    function openGame(gameKey) {
+      sfx.click();
+      stopBomb();
+      state.view = gameKey;
+      Object.values(VIEWS).forEach(v => document.getElementById(v.id).classList.add('hidden'));
+      document.getElementById(VIEWS[gameKey].id).classList.remove('hidden');
+      document.getElementById('headerSubtitle').textContent = VIEWS[gameKey].title;
+      document.getElementById('backHomeBtn').classList.toggle('hidden', gameKey === 'home');
+
+      if (gameKey === 'tod') updateCurrentPlayerBanner();
+      if (gameKey === 'bottle') renderBottleRing();
+    }
+
+    function goHome() {
+      openGame('home');
+    }
+
+    // =========================================================================
+    // 5. DECK PICKER (Sin repetir hasta agotar el mazo)
+    // =========================================================================
+    function getDeck(type, mode) {
+      let base = [];
+      if (type === 'verdad' || type === 'reto') {
+        base = [...BASE_DATA.tod[type][mode]];
+      } else if (type === 'likely') {
+        base = [...BASE_DATA.likely[mode]];
+      } else if (type === 'never') {
+        base = [...BASE_DATA.never[mode]];
+      } else if (type === 'bomb') {
+        base = [...BASE_DATA.bomb[mode]];
+      } else if (type === 'bottle') {
+        base = [...BASE_DATA.bottlePrompts[mode]];
+      }
+
+      const extras = state.customCards
+        .filter(c => c.type === type && c.mode === mode)
+        .map(c => c.text);
+
+      return [...base, ...extras];
+    }
+
+    function drawFromDeck(type, mode) {
+      const deck = getDeck(type, mode);
+      const key = `${type}_${mode}`;
+      if (!state.used[key]) state.used[key] = [];
+
+      let available = deck.filter((_, idx) => !state.used[key].includes(idx));
+      if (available.length === 0) {
+        state.used[key] = [];
+        available = [...deck];
+        showToast('¡Mazo reiniciado y barajado! 🔄');
+      }
+
+      const availableIndices = deck
+        .map((_, idx) => idx)
+        .filter(idx => !state.used[key].includes(idx));
+      const pickedIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+      state.used[key].push(pickedIdx);
+
+      return {
+        text: deck[pickedIdx],
+        remaining: deck.length - state.used[key].length,
+        total: deck.length
+      };
+    }
+
+    // =========================================================================
+    // 6. MODE SWITCH & SOUND TOGGLE
+    // =========================================================================
+    function setMode(newMode) {
+      sfx.click();
+      state.mode = newMode;
+      const slider = document.getElementById('modeSlider');
+      const normalBtn = document.getElementById('modeNormalBtn');
+      const hotBtn = document.getElementById('modeHotBtn');
+      const hint = document.getElementById('modeHint');
+
+      if (newMode === 'normal') {
+        slider.style.transform = 'translateX(0)';
+        slider.style.background = 'linear-gradient(to right, #9333EA, #A855F7)';
+        normalBtn.classList.replace('text-purple-300/70', 'text-white');
+        hotBtn.classList.replace('text-white', 'text-purple-300/70');
+        hint.textContent = 'Modo relajado para reír con todos los amigos ✨';
+      } else {
+        slider.style.transform = 'translateX(100%)';
+        slider.style.background = 'linear-gradient(to right, #DB2777, #EC4899)';
+        hotBtn.classList.replace('text-purple-300/70', 'text-white');
+        normalBtn.classList.replace('text-white', 'text-purple-300/70');
+        hint.textContent = 'Modo +18 activado: confesiones, besos y retos sin censura 🔥';
+      }
+      showToast(newMode === 'hot' ? 'Modo +18 Sin Censura 🔥' : 'Modo Normal 🎉');
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.sound, state.soundEnabled);
+      document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) sfx.click();
+      showToast(state.soundEnabled ? 'Sonido activado 🔊' : 'Sonido silenciado 🔇');
+    }
+
+    // =========================================================================
+    // 7. PLAYERS MANAGEMENT
+    // =========================================================================
+    function renderPlayersUI() {
+      document.getElementById('playersCountBadge').textContent = state.players.length;
+      const list = document.getElementById('playersList');
+      if (state.players.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-purple-300/60 py-6">Aún no hay jugadores.<br>¡Agrega los nombres de tus amigos arriba!</p>`;
+      } else {
+        list.innerHTML = state.players.map((p, i) => `
+          <div class="flex items-center justify-between bg-[#09050F] border border-purple-800/50 rounded-xl px-3 py-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-purple-900/50 flex items-center justify-center text-base">${p.avatar}</span>
+              <span class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <button onclick="removePlayer(${i})" class="w-8 h-8 rounded-lg text-pink-400 hover:bg-pink-500/20 text-xs font-bold">✕</button>
+          </div>
+        `).join('');
+      }
+      updateCurrentPlayerBanner();
+      renderBottleRing();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function removePlayer(index) {
+      sfx.click();
+      state.players.splice(index, 1);
+      if (state.currentPlayerIndex >= state.players.length) state.currentPlayerIndex = 0;
+      savePlayers();
+    }
+
+    function clearPlayers() {
+      if (state.players.length === 0) return;
+      sfx.click();
+      state.players = [];
+      state.currentPlayerIndex = 0;
+      savePlayers();
+      showToast('Lista de jugadores limpiada');
+    }
+
+    function updateCurrentPlayerBanner() {
+      const nameEl = document.getElementById('todPlayerName');
+      const avatarEl = document.getElementById('todPlayerAvatar');
+      if (state.players.length === 0) {
+        nameEl.textContent = 'Todos / Libre';
+        avatarEl.textContent = '😎';
+      } else {
+        const p = state.players[state.currentPlayerIndex % state.players.length];
+        nameEl.textContent = p.name;
+        avatarEl.textContent = p.avatar;
+      }
+    }
+
+    function rotatePlayer(context) {
+      sfx.click();
+      if (state.players.length === 0) {
+        openModal('playersModal');
+        return;
+      }
+      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+      updateCurrentPlayerBanner();
+      if (context === 'tod') {
+        const p = state.players[state.currentPlayerIndex];
+        showToast(`Ahora es turno de ${p.name} ${p.avatar}`);
+      }
+    }
+
+    // =========================================================================
+    // 8. GAME: VERDAD O RETO
+    // =========================================================================
+    function drawTod(type) {
+      sfx.card();
+      const card = drawFromDeck(type, state.mode);
+      const badge = document.getElementById('todBadge');
+      const text = document.getElementById('todText');
+      const counter = document.getElementById('todDeckCounter');
+      const box = document.getElementById('todCardBox');
+
+      if (type === 'verdad') {
+        badge.textContent = state.mode === 'hot' ? '🤫 VERDAD +18' : '🤫 VERDAD';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-purple-600/40 text-purple-100 border border-purple-400/50 mb-4';
+        box.style.borderColor = 'rgba(168, 85, 247, 0.8)';
+      } else {
+        badge.textContent = state.mode === 'hot' ? '🔥 RETO +18' : '🔥 RETO';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-pink-600/40 text-pink-100 border border-pink-400/50 mb-4';
+        box.style.borderColor = 'rgba(236, 72, 153, 0.85)';
+      }
+
+      text.textContent = card.text;
+      counter.textContent = `Quedan ${card.remaining} de ${card.total} cartas en este mazo`;
+      document.getElementById('todActionRow').classList.remove('hidden');
+      triggerCardAnim('todCardBox');
+    }
+
+    function completeTod(action) {
+      sfx.click();
+      if (action === 'done') showToast('¡Reto/verdad cumplida! ✅');
+      if (action === 'shot') showToast('¡Toca shot o castigo! 🥃');
+      if (state.players.length > 0) {
+        state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+        updateCurrentPlayerBanner();
+      }
+      document.getElementById('todBadge').textContent = 'Elige tu destino';
+      document.getElementById('todBadge').className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-purple-600/30 text-purple-200 border border-purple-500/40 mb-4';
+      document.getElementById('todText').innerHTML = '¿Prefieres <span class="text-purple-400">Verdad</span> o te atreves con un <span class="text-pink-400">Reto</span>?';
+      document.getElementById('todActionRow').classList.add('hidden');
+      document.getElementById('todCardBox').style.borderColor = 'rgba(147, 51, 234, 0.5)';
+      triggerCardAnim('todCardBox');
+    }
+
+    // =========================================================================
+    // 9. GAME: ¿QUIÉN ES MÁS PROBABLE?
+    // =========================================================================
+    function drawLikely() {
+      sfx.card();
+      const card = drawFromDeck('likely', state.mode);
+      document.getElementById('likelyModeTag').textContent = state.mode === 'hot' ? '¿Quién es más probable? +18 🔥' : '¿Quién es más probable? 🎉';
+      document.getElementById('likelyText').textContent = card.text;
+      document.getElementById('likelyDeckCounter').textContent = `Quedan ${card.remaining} de ${card.total} preguntas`;
+      triggerCardAnim('likelyCardBox');
+    }
+
+    // =========================================================================
+    // 10. GAME: YO NUNCA NUNCA
+    // =========================================================================
+    function drawNever() {
+      sfx.card();
+      const card = drawFromDeck('never', state.mode);
+      document.getElementById('neverModeTag').textContent = state.mode === 'hot' ? 'Yo Nunca Nunca +18 🔥' : 'Yo Nunca Nunca 🍺';
+      document.getElementById('neverText').textContent = card.text;
+      document.getElementById('neverDeckCounter').textContent = `Quedan ${card.remaining} de ${card.total} cartas`;
+      triggerCardAnim('neverCardBox');
+    }
+
+    // =========================================================================
+    // 11. GAME: LA BOTELLA
+    // =========================================================================
+    function renderBottleRing() {
+      const ring = document.getElementById('bottlePlayersRing');
+      if (!ring) return;
+      if (state.players.length === 0) {
+        ring.innerHTML = '';
+        return;
+      }
+      const radius = 44; // %
+      ring.innerHTML = state.players.map((p, i) => {
+        const angleDeg = (360 / state.players.length) * i - 90;
+        const rad = (angleDeg * Math.PI) / 180;
+        const x = 50 + radius * Math.cos(rad);
+        const y = 50 + radius * Math.sin(rad);
+        return `
+          <div style="left:${x}%; top:${y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+            <span class="px-2 py-0.5 rounded-full bg-[#160D26]/95 border border-purple-500/60 text-[10px] font-bold text-white shadow whitespace-nowrap max-w-[76px] truncate">
+              ${p.avatar} ${escapeHtml(p.name)}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function spinBottle() {
+      if (state.bottleSpinning) return;
+      state.bottleSpinning = true;
+      sfx.spin();
+
+      const btn = document.getElementById('spinBtn');
+      const resultText = document.getElementById('bottleResultText');
+      const promptText = document.getElementById('bottlePromptText');
+      const quickActions = document.getElementById('bottleQuickActions');
+      const bottle = document.getElementById('bottleElement');
+
+      btn.disabled = true;
+      btn.textContent = 'GIRANDO... 🌀';
+      resultText.textContent = 'Girando la botella...';
+      promptText.classList.add('hidden');
+      quickActions.classList.add('hidden');
+
+      const extraSpins = 4 + Math.floor(Math.random() * 4);
+      const randomDeg = Math.floor(Math.random() * 360);
+      state.bottleRotation += extraSpins * 360 + randomDeg;
+      bottle.style.transform = `rotate(${state.bottleRotation}deg)`;
+
+      setTimeout(() => {
+        state.bottleSpinning = false;
+        btn.disabled = false;
+        btn.textContent = '🍾 GIRAR DE NUEVO';
+
+        const prompt = drawFromDeck('bottle', state.mode).text;
+        promptText.textContent = prompt;
+        promptText.classList.remove('hidden');
+
+        if (state.players.length > 0) {
+          const normalized = ((state.bottleRotation % 360) + 360) % 360;
+          const slice = 360 / state.players.length;
+          const winnerIdx = Math.floor(((normalized + slice / 2) % 360) / slice) % state.players.length;
+          state.currentPlayerIndex = winnerIdx;
+          const winner = state.players[winnerIdx];
+          resultText.innerHTML = `¡La botella eligió a <span class="text-pink-400 font-black">${escapeHtml(winner.name)} ${winner.avatar}</span>!`;
+          quickActions.classList.remove('hidden');
+        } else {
+          resultText.textContent = '¡La persona a la que apunta la tapa! 🎯';
+          quickActions.classList.remove('hidden');
+        }
+        sfx.card();
+      }, 4200);
+    }
+
+    function sendBottleToTod(choice) {
+      openGame('tod');
+      drawTod(choice);
+    }
+
+    // =========================================================================
+    // 12. GAME: LA BOMBA
+    // =========================================================================
+    function startBomb() {
+      if (state.bombRunning) return;
+      state.bombRunning = true;
+      sfx.click();
+
+      const cat = drawFromDeck('bomb', state.mode).text;
+      const emoji = document.getElementById('bombEmoji');
+      const badge = document.getElementById('bombStatusBadge');
+      const catText = document.getElementById('bombCategoryText');
+      const hint = document.getElementById('bombHintText');
+      const btn = document.getElementById('bombActionBtn');
+      const box = document.getElementById('bombCardBox');
+
+      box.classList.remove('boom-shake');
+      emoji.textContent = '💣';
+      emoji.classList.add('bomb-ticking');
+      emoji.style.setProperty('--pulse-speed', '0.7s');
+      badge.textContent = '¡CORRE! TEMA ACTIVO';
+      catText.textContent = cat;
+      hint.textContent = 'Di una respuesta y pásalo rápido antes del ¡BOOM!';
+      btn.disabled = true;
+      btn.textContent = 'TICK... TACK... ⏳';
+
+      const durationMs = (10 + Math.floor(Math.random() * 14)) * 1000;
+      const startTime = Date.now();
+
+      function tickLoop() {
+        if (!state.bombRunning) return;
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / durationMs, 1);
+
+        if (progress > 0.75) {
+          emoji.style.setProperty('--pulse-speed', '0.22s');
+          sfx.tick(900);
+        } else if (progress > 0.45) {
+          emoji.style.setProperty('--pulse-speed', '0.4s');
+          sfx.tick(720);
+        } else {
+          sfx.tick(560);
+        }
+
+        if (progress >= 1) {
+          explodeBomb();
+        } else {
+          const nextDelay = progress > 0.75 ? 220 : progress > 0.45 ? 420 : 680;
+          state.bombTickInterval = setTimeout(tickLoop, nextDelay);
+        }
+      }
+      tickLoop();
+    }
+
+    function explodeBomb() {
+      state.bombRunning = false;
+      sfx.boom();
+      const emoji = document.getElementById('bombEmoji');
+      const badge = document.getElementById('bombStatusBadge');
+      const catText = document.getElementById('bombCategoryText');
+      const hint = document.getElementById('bombHintText');
+      const btn = document.getElementById('bombActionBtn');
+      const box = document.getElementById('bombCardBox');
+
+      emoji.classList.remove('bomb-ticking');
+      emoji.textContent = '💥';
+      box.classList.add('boom-shake');
+      badge.textContent = '¡EXPLOTÓ!';
+      catText.textContent = '¡BOOM! Quien tenía el teléfono pierde.';
+      hint.textContent = state.mode === 'hot'
+        ? 'Castigo: 2 tragos o responde una Verdad +18 🔥'
+        : 'Castigo: 1 trago o cumple un Reto divertido 🎉';
+      btn.disabled = false;
+      btn.textContent = '💣 JUGAR OTRA VEZ';
+    }
+
+    function stopBomb() {
+      state.bombRunning = false;
+      clearTimeout(state.bombTickInterval);
+      const emoji = document.getElementById('bombEmoji');
+      if (emoji) {
+        emoji.classList.remove('bomb-ticking');
+        emoji.textContent = '💣';
+      }
+      const btn = document.getElementById('bombActionBtn');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '💣 INICIAR BOMBA';
+      }
+    }
+
+    // =========================================================================
+    // 13. EVENT LISTENERS & INIT
+    // =========================================================================
+    document.getElementById('backHomeBtn').addEventListener('click', goHome);
+    document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
+    document.getElementById('playersBtn').addEventListener('click', () => openModal('playersModal'));
+    document.getElementById('openCustomCardBtn').addEventListener('click', () => openModal('customCardModal'));
+    document.getElementById('modeNormalBtn').addEventListener('click', () => setMode('normal'));
+    document.getElementById('modeHotBtn').addEventListener('click', () => setMode('hot'));
+
+    document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('playerNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const avatar = AVATARS[state.players.length % AVATARS.length];
+      state.players.push({ name, avatar });
+      input.value = '';
+      sfx.click();
+      savePlayers();
+      showToast(`¡${name} ${avatar} se unió!`);
+    });
+
+    document.getElementById('customCardForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('customType').value;
+      const mode = document.getElementById('customMode').value;
+      const text = document.getElementById('customText').value.trim();
+      if (!text) {
+        showToast('Escribe una pregunta o reto primero');
+        return;
+      }
+      state.customCards.push({ type, mode, text });
+      saveCustomCards();
+      document.getElementById('customText').value = '';
+      closeModal('customCardModal');
+      showToast('¡Carta añadida al mazo! ✅');
+    });
+
+    // Cerrar modales tocando el fondo oscuro
+    ['playersModal', 'customCardModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Inicialización
+    document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
+    renderPlayersUI();
+  </script>
+</body>
+</html>
